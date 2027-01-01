@@ -103,6 +103,8 @@ Goal: validate latency and slippage, not maximize PnL.
 
 ## Telegram Alerts
 
+Telegram is optional and disabled by default in scheduled GitHub Actions. Paper trading, scans and database persistence keep running without Telegram. No Telegram setup is needed. To opt in later, set the repository Actions variable `TELEGRAM_NOTIFICATIONS_ENABLED` to `true` and configure the two Telegram secrets. The following instructions apply only if opting in.
+
 1. Create a bot via @BotFather → copy `TELEGRAM_BOT_TOKEN`
 2. Get your chat ID by messaging @userinfobot → copy `TELEGRAM_CHAT_ID`
 3. Add to `.env`: `TELEGRAM_BOT_TOKEN=<token>` and `TELEGRAM_CHAT_ID=<chat_id>`
@@ -110,8 +112,8 @@ Goal: validate latency and slippage, not maximize PnL.
 
 Daily summaries are sent automatically at the end of each `scripts/daily_validation.sh` run. GitHub Actions also sends a failure alert if the run fails.
 
-**Required GitHub Secrets** (for GitHub Actions):
-`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `MANIFOLD_API_KEY`, `MANIFOLD_USER_ID`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`
+**GitHub Actions secrets** (as required by the corresponding integrations):
+`MANIFOLD_API_KEY`, `MANIFOLD_USER_ID`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`. `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are optional and used only when Telegram is enabled.
 
 ## Main Commands
 

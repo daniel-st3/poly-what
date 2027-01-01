@@ -15,8 +15,9 @@ env:
   ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
   MANIFOLD_API_KEY: ${{ secrets.MANIFOLD_API_KEY }}
   MANIFOLD_USER_ID: ${{ secrets.MANIFOLD_USER_ID }}
-  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  # Telegram is optional; no credentials or calls when delivery is opted out.
+  TELEGRAM_BOT_TOKEN: ${{ vars.TELEGRAM_NOTIFICATIONS_ENABLED == 'true' && secrets.TELEGRAM_BOT_TOKEN || '' }}
+  TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_NOTIFICATIONS_ENABLED == 'true' && secrets.TELEGRAM_CHAT_ID || '' }}
   # Hardcoded absolute path — github.workspace is not reliable in top-level env block.
   # This is the canonical GitHub-hosted ubuntu-latest runner path.
   DATABASE_URL: sqlite:////home/runner/work/poly-what/poly-what/watchdog.db
@@ -126,7 +127,7 @@ jobs:
         run: watchdog portfolio-status || true
 
       - name: Send Telegram summary
-        if: always()
+        if: always() && vars.TELEGRAM_NOTIFICATIONS_ENABLED == 'true'
         run: watchdog send-daily-telegram || true
 
       # ── Step 5: Persist DB ────────────────────────────────────────────────
@@ -155,7 +156,7 @@ jobs:
   # ── EOD summary — fires at midnight UTC (7pm Colombia) ──────────────────
   eod-summary:
     runs-on: ubuntu-latest
-    if: github.event.schedule == '0 0 * * *'
+    if: vars.TELEGRAM_NOTIFICATIONS_ENABLED == 'true' && github.event.schedule == '0 0 * * *'
 
     steps:
       - uses: actions/checkout@v4
@@ -196,7 +197,7 @@ jobs:
   # ── Weekly summary — fires only on Sundays at 17:00 UTC (12pm Colombia) ──
   weekly-summary:
     runs-on: ubuntu-latest
-    if: github.event.schedule == '0 17 * * 0'
+    if: vars.TELEGRAM_NOTIFICATIONS_ENABLED == 'true' && github.event.schedule == '0 17 * * 0'
 
     steps:
       - uses: actions/checkout@v4

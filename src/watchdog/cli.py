@@ -1054,7 +1054,7 @@ def send_eod_summary_command() -> None:
     from watchdog.backtest.portfolio import get_current_portfolios
     from watchdog.db.init import init_db
     from watchdog.db.models import ArbOpportunity, EnsembleSignal, OFISignal, Trade, WhaleActivity
-    from watchdog.notifications.telegram import send_telegram
+    from watchdog.notifications.telegram import send_report
 
     settings = get_settings()
     configure_logging(settings)
@@ -1209,8 +1209,8 @@ def send_eod_summary_command() -> None:
         f"━━━━━━━━━━━━━━━━━━━━━"
     )
 
-    send_telegram(msg, settings.telegram_bot_token, settings.telegram_chat_id)
-    typer.echo(msg)
+    if send_report(msg, settings.telegram_bot_token, settings.telegram_chat_id):
+        typer.echo(msg)
 
 
 @app.command("send-daily-telegram")
@@ -1754,7 +1754,7 @@ def send_weekly_telegram_command() -> None:
         Trade,
         WhaleActivity,
     )
-    from watchdog.notifications.telegram import send_telegram
+    from watchdog.notifications.telegram import send_report
 
     settings = get_settings()
     configure_logging(settings)
@@ -1915,8 +1915,8 @@ def send_weekly_telegram_command() -> None:
         f"{divider}"
     )
 
-    send_telegram(msg, settings.telegram_bot_token, settings.telegram_chat_id)
-    typer.echo(msg)
+    if send_report(msg, settings.telegram_bot_token, settings.telegram_chat_id):
+        typer.echo(msg)
 
 
 @app.command("update-seed")
