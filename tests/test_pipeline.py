@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -54,7 +54,7 @@ class FakeCli:
                     "question": "Will X happen?",
                     "domain": "politics",
                     "status": "active",
-                    "endDate": datetime(2026, 11, 1, tzinfo=UTC).isoformat(),
+                    "endDate": (datetime.now(UTC) + timedelta(days=60)).isoformat(),
                     "yesTokenId": "yes-token-mkt-1",
                 }
             ],
@@ -85,7 +85,11 @@ class FastPipelineRunner(PipelineRunner):
 
 @pytest.mark.asyncio
 async def test_pipeline_should_trade_false_when_vpin_high() -> None:
-    settings = Settings(database_url="sqlite:///:memory:", enable_live_trading=False)
+    settings = Settings(
+        database_url="sqlite:///:memory:",
+        enable_live_trading=False,
+        enable_ofi_signal=False,
+    )
     engine = build_engine(settings)
     init_db(engine)
     sf = build_session_factory(engine)
@@ -135,7 +139,11 @@ async def test_pipeline_should_trade_false_when_vpin_high() -> None:
 
 @pytest.mark.asyncio
 async def test_pipeline_populates_timestamps_and_forces_paper_mode() -> None:
-    settings = Settings(database_url="sqlite:///:memory:", enable_live_trading=False)
+    settings = Settings(
+        database_url="sqlite:///:memory:",
+        enable_live_trading=False,
+        enable_ofi_signal=False,
+    )
     engine = build_engine(settings)
     init_db(engine)
     sf = build_session_factory(engine)
